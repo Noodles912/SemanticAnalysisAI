@@ -1,0 +1,707 @@
+<!-- sentiment-analysis/templates/advanced.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Sentiment Analysis</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .tab {
+            overflow: hidden;
+            border: 1px solid #ccc;
+            background-color: #f1f1f1;
+            border-radius: 5px 5px 0 0;
+        }
+        .tab button {
+            background-color: inherit;
+            float: left;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 14px 16px;
+            transition: 0.3s;
+            font-size: 16px;
+        }
+        .tab button:hover {
+            background-color: #ddd;
+        }
+        .tab button.active {
+            background-color: #007bff;
+            color: white;
+        }
+        .tabcontent {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+        }
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        textarea {
+            height: 100px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button.secondary {
+            background: #6c757d;
+        }
+        button.secondary:hover {
+            background: #545b62;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .positive { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .negative { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .loading { display: none; text-align: center; margin: 10px 0; }
+        .session-info {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        #sessionResults {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        /* Dark Mode Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #2196F3;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Dark Theme Styles */
+        body.dark-mode {
+            background-color: #1a1a1a;
+            color: #ffffff;
+        }
+
+        body.dark-mode h1 {
+            color: #ffffff !important;  /* Force white color for all h1 elements in dark mode */
+        }
+
+        body.dark-mode .container {
+            background: #2d2d2d;
+            color: #ffffff;
+        }
+
+        body.dark-mode .tab {
+            background-color: #333;
+            border-color: #444;
+        }
+
+        body.dark-mode .tab button {
+            background-color: inherit;
+            color: #fff;
+        }
+
+        body.dark-mode .tab button:hover {
+            background-color: #555;
+        }
+
+        body.dark-mode .tab button.active {
+            background-color: #2196F3;
+        }
+
+        body.dark-mode textarea,
+        body.dark-mode input[type="text"],
+        body.dark-mode input[type="file"] {
+            background-color: #333;
+            color: #fff;
+            border-color: #555;
+        }
+
+        body.dark-mode .session-info {
+            background: #333;
+            color: #fff;
+        }
+
+        body.dark-mode #sessionResults {
+            background-color: #333;
+            border-color: #555;
+            color: #fff;
+        }
+
+        /* Keep the sentiment colors meaningful in dark mode */
+        body.dark-mode .positive {
+            background: #155724;
+            color: #d4edda;
+            border-color: #0f4018;
+        }
+
+        body.dark-mode .negative {
+            background: #721c24;
+            color: #f8d7da;
+            border-color: #58151c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎭 Advanced Sentiment Analysis</h1>
+        
+        <!-- Dark mode toggle switch -->
+        <div style="text-align: center; margin: 20px 0;">
+            <label class="switch">
+                <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+                <span class="slider"></span>
+            </label>
+            <span style="margin-left: 10px;">Dark Mode</span>
+        </div>
+
+        <div style="text-align: center; margin: 10px 0;">
+            <button onclick="shutdownServer()" style="background: #dc3545; padding: 8px 16px; font-size: 14px;">
+                ⏻ Shutdown Server
+            </button>
+        </div>
+
+        <div class="tab">
+            <button class="tablinks" onclick="openTab(event, 'Single')">Single Analysis</button>
+            <button class="tablinks" onclick="openTab(event, 'Multi')">Multi-Sentence Mode</button>
+            <button class="tablinks" onclick="openTab(event, 'File')">File Analysis</button>
+        </div>
+
+        <!-- Single Analysis Tab -->
+        <div id="Single" class="tabcontent">
+            <h3>Quick Analysis</h3>
+            <textarea id="singleText" placeholder="Type text here for quick analysis..."></textarea>
+            <button onclick="analyzeSingle()">Analyze Text</button>
+            
+            <div id="singleLoading" class="loading">Analyzing... ⏳</div>
+            <div id="singleResult" class="result" style="display: none;">
+                <h4>Analysis Result:</h4>
+                <p id="singleAnalysis"></p>
+                <p><strong>Sentiment:</strong> <span id="singleSentiment"></span></p>
+                <p><strong>Confidence:</strong> <span id="singleConfidence"></span></p>
+            </div>
+        </div>
+
+        <!-- Multi-Sentence Tab -->
+        <div id="Multi" class="tabcontent">
+            <h3>Multi-Sentence Analysis Session</h3>
+            <div class="session-info">
+                Sentences in session: <span id="sessionCount">0</span>
+                <button onclick="resetSession()" class="secondary">Reset Session</button>
+                <button onclick="saveSession()" class="secondary">Save Session</button>
+            </div>
+            
+            <textarea id="multiText" placeholder="Type a sentence and press Enter to add to session..."></textarea>
+            <button onclick="analyzeMulti()">Add to Session</button>
+            
+            <div id="multiLoading" class="loading">Analyzing... ⏳</div>
+            
+            <h4>Session Results:</h4>
+            <div id="sessionResults"></div>
+        </div>
+
+        <!-- File Analysis Tab -->
+        <div id="File" class="tabcontent">
+            <h3>Analyze Text File</h3>
+            <input type="file" id="fileInput" accept=".txt,.text">
+            <button onclick="analyzeFile()">Analyze File</button>
+            
+            <div id="fileLoading" class="loading">Analyzing... ⏳</div>
+            
+            <div id="fileResult" class="result" style="display: none;">
+                <h4>File Analysis:</h4>
+                <p><strong>Filename:</strong> <span id="fileName"></span></p>
+                <p><strong>Preview:</strong> <span id="filePreview"></span></p>
+                <p><strong>Sentiment:</strong> <span id="fileSentiment"></span></p>
+                <p><strong>Confidence:</strong> <span id="fileConfidence"></span></p>
+                <p id="fileAnalysis"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab navigation
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tabcontent");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            tablinks = document.getElementsByClassName("tablinks");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabName).style.display = "block";
+            evt.currentTarget.className += " active";
+        }
+
+        // Open the first tab by default
+        document.getElementsByClassName("tablinks")[0].click();
+
+        // Single analysis function
+        async function analyzeSingle() {
+            const text = document.getElementById('singleText').value.trim();
+            if (!text) {
+                alert('Please enter some text to analyze!');
+                return;
+            }
+
+            showLoading('singleLoading', true);
+            hideResult('singleResult');
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: text })
+                });
+
+                const data = await response.json();
+                if (data.error) throw new Error(data.error);
+
+                displaySingleResult(data);
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                showLoading('singleLoading', false);
+            }
+        }
+
+        // Multi-sentence analysis functions
+        async function analyzeMulti() {
+            const text = document.getElementById('multiText').value.trim();
+            if (!text) {
+                alert('Please enter a sentence!');
+                return;
+            }
+
+            showLoading('multiLoading', true);
+
+            try {
+                const response = await fetch('/analyze_multi', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: text, action: 'analyze' })
+                });
+
+                const data = await response.json();
+                if (data.error) throw new Error(data.error);
+
+                // Add to session display
+                addToSessionResults(text, data);
+                document.getElementById('sessionCount').textContent = data.session_count;
+                document.getElementById('multiText').value = ''; // Clear input
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                showLoading('multiLoading', false);
+            }
+        }
+
+        async function resetSession() {
+            try {
+                const response = await fetch('/analyze_multi', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'reset' })
+                });
+
+                const data = await response.json();
+                document.getElementById('sessionCount').textContent = '0';
+                document.getElementById('sessionResults').innerHTML = '';
+                alert('Session reset!');
+            } catch (error) {
+                alert('Error resetting session: ' + error.message);
+            }
+        }
+
+        async function saveSession() {
+            try {
+                const response = await fetch('/analyze_multi', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'save' })
+                });
+
+                const data = await response.json();
+                if (data.error) throw new Error(data.error);
+                alert('Session saved to session_results.txt!');
+            } catch (error) {
+                alert('Error saving session: ' + error.message);
+            }
+        }
+
+        // File analysis function
+        async function analyzeFile() {
+            const fileInput = document.getElementById('fileInput');
+            if (!fileInput.files[0]) {
+                alert('Please select a file!');
+                return;
+            }
+
+            showLoading('fileLoading', true);
+            hideResult('fileResult');
+
+            try {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+
+                const response = await fetch('/analyze_file', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (data.error) throw new Error(data.error);
+
+                displayFileResult(data);
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                showLoading('fileLoading', false);
+            }
+        }
+
+        // Helper functions
+        function showLoading(elementId, show) {
+            document.getElementById(elementId).style.display = show ? 'block' : 'none';
+        }
+
+        function hideResult(elementId) {
+            document.getElementById(elementId).style.display = 'none';
+        }
+
+        function displaySingleResult(data) {
+            document.getElementById('singleAnalysis').textContent = data.analysis;
+            document.getElementById('singleSentiment').textContent = data.sentiment;
+            document.getElementById('singleConfidence').textContent = data.confidence;
+            
+            const resultDiv = document.getElementById('singleResult');
+            resultDiv.className = 'result ' + data.sentiment.toLowerCase();
+            resultDiv.style.display = 'block';
+        }
+
+        function addToSessionResults(text, data) {
+            const resultsDiv = document.getElementById('sessionResults');
+            const resultItem = document.createElement('div');
+            resultItem.className = 'result ' + data.sentiment.toLowerCase();
+            resultItem.innerHTML = `
+                <p><strong>Sentence:</strong> ${text}</p>
+                <p><strong>Result:</strong> ${data.analysis}</p>
+                <hr>
+            `;
+            resultsDiv.appendChild(resultItem);
+        }
+
+        function displayFileResult(data) {
+            document.getElementById('fileName').textContent = data.filename;
+            document.getElementById('filePreview').textContent = data.preview;
+            document.getElementById('fileSentiment').textContent = data.sentiment;
+            document.getElementById('fileConfidence').textContent = data.confidence;
+            document.getElementById('fileAnalysis').textContent = data.analysis;
+            
+            const resultDiv = document.getElementById('fileResult');
+            resultDiv.className = 'result ' + data.sentiment.toLowerCase();
+            resultDiv.style.display = 'block';
+        }
+
+        // Enter key support
+        document.getElementById('multiText').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                analyzeMulti();
+            }
+        });
+
+        // Dark mode functionality
+        function toggleDarkMode() {
+            const isDarkMode = document.getElementById('darkModeToggle').checked;
+            document.body.classList.toggle('dark-mode', isDarkMode);
+            
+            // Save preference to localStorage
+            localStorage.setItem('darkMode', isDarkMode);
+        }
+
+        // Check saved preference on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedDarkMode = localStorage.getItem('darkMode') === 'true';
+            document.getElementById('darkModeToggle').checked = savedDarkMode;
+            if (savedDarkMode) {
+                document.body.classList.add('dark-mode');
+            }
+        });
+
+        // Add keyboard shortcut for dark mode (Alt+D)
+        document.addEventListener('keydown', function(e) {
+            if (e.altKey && e.key === 'd') {
+                const toggle = document.getElementById('darkModeToggle');
+                toggle.checked = !toggle.checked;
+                toggleDarkMode();
+                e.preventDefault();
+            }
+        });
+
+        // Enhanced shutdown function with better UX
+        async function shutdownServer() {
+            if (confirm('🚨 Are you sure you want to shutdown the server?\n\nThis will terminate the Python application running in the background.')) {
+                // Show loading state on the button
+                const button = document.querySelector('button[onclick="shutdownServer()"]');
+                const originalText = button.textContent;
+                button.textContent = '⏳ Shutting down...';
+                button.disabled = true;
+                
+                try {
+                    const response = await fetch('/shutdown', { 
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                    
+                    // Show success message
+                    button.textContent = '✅ Server shut down';
+                    button.style.background = '#28a745';
+                    alert('Server successfully shut down. You can safely close this tab.');
+                    
+                } catch (error) {
+                    // This error is expected - the server is shutting down
+                    button.textContent = '🌐 Connection lost';
+                    button.style.background = '#6c757d';
+                    alert('Server shutdown initiated. You can safely close this tab.');
+                }
+            }
+        }
+
+        // Keyboard shortcuts for shutdown
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+Q or Cmd+Q
+            if ((e.ctrlKey || e.metaKey) && e.key === 'q') {
+                e.preventDefault(); // Prevent browser quit
+                shutdownServer();
+            }
+            
+            // Ctrl+W or Cmd+W (common close tab shortcut)
+            if ((e.ctrlKey || e.metaKey) && e.key === 'w') {
+                e.preventDefault(); // Prevent tab close
+                shutdownServer();
+            }
+            
+            // Escape key as alternative
+            if (e.key === 'Escape') {
+                if (confirm('Press OK to shutdown server, or Cancel to continue')) {
+                    shutdownServer();
+                }
+            }
+        });
+
+        // Add a tooltip for the shutdown button
+        document.addEventListener('DOMContentLoaded', function() {
+            const shutdownButton = document.querySelector('button[onclick="shutdownServer()"]');
+            if (shutdownButton) {
+                shutdownButton.title = 'Shutdown server (Ctrl+Q)';
+            }
+        });
+
+        function setupSingleAnalysisEnterKey() {
+            const singleText = document.getElementById('singleText');
+            const analyzeBtn = document.querySelector('#Single button[onclick="analyzeSingle()"]');
+            
+            if (singleText && analyzeBtn) {
+                singleText.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        
+                        // Visual feedback
+                        analyzeBtn.style.transform = 'scale(0.95)';
+                        analyzeBtn.style.background = '#0056b3';
+                        
+                        analyzeSingle();
+                        
+                        // Reset button style after a delay
+                        setTimeout(() => {
+                            analyzeBtn.style.transform = '';
+                            analyzeBtn.style.background = '';
+                        }, 150);
+                    }
+                });
+            }
+        }
+
+        function setupMultiSessionEnterKey() {
+            const multiText = document.getElementById('multiText');
+            const analyzeBtn = document.querySelector('#Multi button[onclick="analyzeMulti()"]');
+            
+            if (multiText && analyzeBtn) {
+                multiText.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        
+                        // Visual feedback
+                        analyzeBtn.style.transform = 'scale(0.95)';
+                        analyzeBtn.style.background = '#0056b3';
+                        
+                        analyzeMulti();
+                        
+                        // Reset button style after a delay
+                        setTimeout(() => {
+                            analyzeBtn.style.transform = '';
+                            analyzeBtn.style.background = '';
+                        }, 150);
+                    }
+                });
+            }
+        }
+
+        function setupFileAnalysisEnterKey() {
+            const fileInput = document.getElementById('fileInput');
+            const analyzeBtn = document.querySelector('#File button[onclick="analyzeFile()"]');
+            
+            if (fileInput && analyzeBtn) {
+                fileInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter' && fileInput.files.length > 0) {
+                        e.preventDefault();
+                        
+                        // Visual feedback
+                        analyzeBtn.style.transform = 'scale(0.95)';
+                        analyzeBtn.style.background = '#0056b3';
+                        
+                        analyzeFile();
+                        
+                        // Reset button style after a delay
+                        setTimeout(() => {
+                            analyzeBtn.style.transform = '';
+                            analyzeBtn.style.background = '';
+                        }, 150);
+                    }
+                });
+                
+                // Also trigger analysis when file is selected via dialog
+                fileInput.addEventListener('change', function() {
+                    if (fileInput.files.length > 0) {
+                        // Focus the input so Enter key works immediately
+                        fileInput.focus();
+                    }
+                });
+            }
+        }
+
+        // Set up all Enter key handlers
+        document.addEventListener('DOMContentLoaded', function() {
+            setupSingleAnalysisEnterKey();
+            setupMultiSessionEnterKey();
+            setupFileAnalysisEnterKey();
+            
+            // Add visual hints
+            addEnterKeyHints();
+            
+            // Re-setup when switching tabs
+            const tabButtons = document.querySelectorAll('.tablinks');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    setTimeout(() => {
+                        setupSingleAnalysisEnterKey();
+                        setupMultiSessionEnterKey();
+                        setupFileAnalysisEnterKey();
+                        addEnterKeyHints();
+                    }, 100);
+                });
+            });
+        });
+
+        function addEnterKeyHints() {
+            // Add subtle CSS hints
+            const inputs = [
+                document.getElementById('singleText'),
+                document.getElementById('multiText'),
+                document.getElementById('fileInput')
+            ];
+            
+            inputs.forEach(input => {
+                if (input) {
+                    input.style.transition = 'box-shadow 0.2s ease';
+                    input.addEventListener('focus', function() {
+                        this.style.boxShadow = '0 0 0 2px rgba(0, 123, 255, 0.25)';
+                    });
+                    input.addEventListener('blur', function() {
+                        this.style.boxShadow = '';
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+</html>

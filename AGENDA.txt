@@ -1,0 +1,15 @@
+Basic: 
+    Improve overall intelligence (medium-high priority)
+
+    Add a tutorial???    (probably ideal last step)
+
+    Reasoning (low priority)
+
+Mode 1
+    Reasoning (medium priority)
+
+Mode 2
+    Return Downloads (high priority)?
+
+Mode 3
+    Deep analysis (read through and color code?) (medium-low priority)

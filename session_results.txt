@@ -1,0 +1,9 @@
+Sentence: jon jones is annoying
+Result: I am 99% sure this is NEGATIVE.
+--------------------------------------------------
+Sentence: brock lesnar loves potatoes
+Result: I am 55% sure this is NEGATIVE.
+--------------------------------------------------
+Sentence: joe rogan is funny
+Result: I am 90% sure this is POSITIVE.
+--------------------------------------------------
